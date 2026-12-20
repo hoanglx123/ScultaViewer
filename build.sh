@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-tools="${ANDROID_TOOLS:-../android-aquarium/.tools}"
+tools="${ANDROID_TOOLS:-.tools}"
 sdk="$tools/android34.jar"
 signer=(apksigner)
 [[ ! -f "$tools/apksigner.jar" ]] || signer=(java -jar "$tools/apksigner.jar")

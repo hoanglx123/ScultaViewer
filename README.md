@@ -5,6 +5,24 @@ a local web app; [Three.js](https://threejs.org/) renders models using WebGL 2,
 and the Sculta-Pipe editor runs the Sculta WebAssembly engine on-device.
 There is no required account, cloud service, or application backend.
 
+## Screenshots
+
+![ESP32-S3 enclosure in the viewer, with dimensions enabled](docs/images/viewer-dimensions.png)
+
+*Main viewer: bundled enclosure preview and example X/Y/Z dimensions.*
+
+![Model inspection controls: camera views, appearance, explosion, and measurements](docs/images/viewer-inspect.png)
+
+*Inspect panel: camera views, mesh display, assembly separation, dimension options, and measurement.*
+
+![Viewer appearance settings for background, ground, and grid](docs/images/viewer-appearance.png)
+
+*Appearance panel: background and optional ground/grid settings.*
+
+These UI captures use the bundled static enclosure preview. A device with
+WebGL 2 renders the model interactively; the main-view dimension annotations
+illustrate the labels drawn over an interactive model.
+
 > **Licensing:** this repository's own code is offered under MIT, but the
 > bundled `sculta-3d` 0.4.6 dependency declares GPL-3.0-or-later. MIT does not
 > override that license. See [LICENSE](LICENSE) and
@@ -68,20 +86,21 @@ request to the server you enter.
 
 ## Build
 
-The repository provides a direct APK build script rather than a Gradle
-project. The build uses:
+The repository provides a direct APK build script rather than a Gradle project.
+The build uses:
 
 - Linux or Termux, Bash, Java/JDK (with `javac`, `jar`, and `keytool`)
 - Node.js 18 or later and npm
 - Android API 34 `android.jar`
 - Android `aapt2`, R8/D8, `zip`, `zipalign`, and `apksigner`
 
-By default, the Android tool files are expected at
-`../android-aquarium/.tools/`, matching the neighboring ChatNotes/Aquarium
-projects. To use another directory, set `ANDROID_TOOLS`; it must contain
-`android34.jar`, `r8.jar`, and, if `apksigner` is not on `PATH`,
-`apksigner.jar`. `aapt2`, `zip`, `zipalign`, Java, and the other commands must
-be on `PATH`.
+Install the Android API 34 platform and build tools for your operating system.
+The APK build needs `android34.jar`, `r8.jar`, `aapt2`, `zip`, `zipalign`,
+`apksigner`, and the JDK commands `java`, `javac`, `jar`, and `keytool`.
+`aapt2`, `zip`, `zipalign`, `apksigner`, and JDK commands must be on `PATH`.
+Place `android34.jar` and `r8.jar` in `.tools/` at the project root, or set
+`ANDROID_TOOLS` to a directory containing them. If `apksigner` is not on
+`PATH`, put `apksigner.jar` in that same tools directory.
 
 From the repository root:
 
@@ -100,7 +119,7 @@ Optional build environment variables:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANDROID_TOOLS` | `../android-aquarium/.tools` | Android tool directory |
+| `ANDROID_TOOLS` | `.tools` | Directory containing `android34.jar` and `r8.jar` |
 | `SCULTA_DEMO` | `demo/esp32-case.glb` | Replacement bundled demonstration GLB |
 | `SCULTA_PREVIEW` | `demo/esp32-preview.png` | Replacement fallback preview |
 | `SCULTA_KEY` | `$HOME/.sculta-viewer/debug.jks` | APK signing keystore path |
@@ -126,6 +145,7 @@ web/appearance.js        Background, ground, grid and local preferences
 web/explosion.js         Component explosion direction calculation
 web/dimensions.js        Viewport-projected dimension annotations
 web/viewer.css           Responsive dark mobile interface
+docs/images/             Viewer UI screenshots in this README
 demo/                    Bundled enclosure GLB and static fallback preview
 build.sh                 Vite bundle, APK package, compile, align and sign
 ```
