@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob: data:">
+  <title>Sculta Viewer</title>
+  <script type="module" src="/web/viewer.js"></script>
+</head>
+<body>
+  <header>
+    <div><h1>Sculta Viewer</h1><p id="name">ESP32-S3 LCD enclosure</p></div>
+    <button id="servers">Servers</button>
+    <button id="open">Open</button>
+    <input type="file" id="file" hidden>
+  </header>
+  <main id="viewport" aria-label="Interactive 3D viewport">
+    <img id="fallback" src="./esp32-preview.png" alt="ESP32 enclosure preview">
+    <div class="viewport-actions">
+      <button id="appearance-open" disabled>Appearance</button>
+      <button id="dimensions" aria-pressed="false" disabled>Dimensions</button>
+    </div>
+    <details id="explode-panel" class="explode-panel" open hidden>
+      <summary>Exploded view <output id="explode-value" for="explode">0%</output></summary>
+      <div class="explode-controls">
+        <input id="explode" aria-label="Part separation" type="range" min="0" max="100" value="0">
+        <button id="assemble" type="button">Reset</button>
+      </div>
+    </details>
+  </main>
+  <footer>
+    <div id="status" role="status">Starting viewer…</div>
+    <nav aria-label="Viewer tools">
+      <button id="fit" disabled>Fit</button>
+      <button id="inspect" disabled>Inspect</button>
+      <button id="script">Sculta</button>
+      <button id="share" disabled>Share</button>
+    </nav>
+  </footer>
+  <dialog id="library">
+    <form method="dialog"><button class="close">Close</button></form>
+    <h2>Model servers</h2>
+    <form id="connect">
+      <label for="address">Server folder URL</label>
+      <input id="address" type="url" placeholder="http://192.168.1.10:8000/" required
+             maxlength="2048" autocapitalize="off" autocomplete="off" spellcheck="false">
+      <p>Use HTTPS or a local IP on trusted Wi-Fi. HTTP is unencrypted. Successful addresses are saved on this device.</p>
+      <button>Connect</button>
+    </form>
+    <div id="saved"></div>
+    <div id="folder" hidden>
+      <p id="location"></p>
+      <button id="up">Up</button>
+      <button id="refresh">Refresh</button>
+    </div>
+    <p id="server-status" role="status"></p>
+    <div id="entries"></div>
+  </dialog>
+  <dialog id="appearance">
+    <form method="dialog"><button class="close">Done</button></form>
+    <h2>Appearance</h2>
+    <label for="background-preset">Background preset</label>
+    <select id="background-preset">
+      <option value="#283645">Default</option>
+      <option value="#161b22">Dark</option>
+      <option value="#f5f5f5">Light</option>
+      <option value="#808080">Studio</option>
+      <option value="#153047">Blueprint</option>
+      <option value="">Custom</option>
+    </select>
+    <label>Background color <input id="background-color" type="color" value="#283645"></label>
+    <label><input id="show-ground" type="checkbox"> Show ground</label>
+    <label>Ground color <input id="ground-color" type="color" value="#526375"></label>
+    <label><input id="show-grid" type="checkbox"> Show grid</label>
+    <button id="reset-appearance">Reset appearance</button>
+  </dialog>
+  <dialog id="tools">
+    <form method="dialog"><button class="close">Done</button></form>
+    <h2>Inspect model</h2>
+    <p id="details"></p>
+    <div class="views" aria-label="Camera views">
+      <button data-view="front">Front</button><button data-view="back">Back</button>
+      <button data-view="left">Left</button><button data-view="right">Right</button>
+      <button data-view="top">Top</button><button data-view="bottom">Bottom</button>
+      <button data-view="iso">ISO</button>
+    </div>
+    <label><input type="checkbox" id="wire"> Wireframe</label>
+    <label><input type="checkbox" id="ghost"> Transparency</label>
+    <label><input type="checkbox" id="cut"> Cross-section</label>
+    <label for="cut-height">Section height</label>
+    <input id="cut-height" type="range" min="0" max="100" value="50" disabled>
+    <fieldset id="assembly">
+      <legend>Assembly</legend>
+      <label>Separation
+        <select id="explode-mode">
+          <option value="auto">Auto</option><option value="radial">Radial</option>
+          <option value="0">X axis</option><option value="1">Y axis</option><option value="2">Z axis</option>
+        </select>
+      </label>
+      <label>Maximum separation
+        <select id="explode-distance">
+          <option value="0.5">Short</option><option value="1" selected>Standard</option>
+          <option value="2">Long</option>
+        </select>
+      </label>
+      <label><input id="explode-guides" type="checkbox"> Show guide lines</label>
+      <div id="parts"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Dimension labels</legend>
+      <label>Bounds <select id="dimension-mode">
+        <option value="overall">Assembled model</option>
+        <option value="exploded">Current model</option>
+        <option value="part">Selected part</option>
+      </select></label>
+      <label id="dimension-part-row" hidden>Part <select id="dimension-part"></select></label>
+      <label>Units <select id="dimension-unit"><option>mm</option><option>cm</option><option>in</option></select></label>
+      <label>Decimal places <select id="dimension-precision"><option>0</option><option>1</option><option>2</option><option selected>3</option></select></label>
+    </fieldset>
+    <div class="views">
+      <button id="measure">Measure distance</button><button id="clear-measure">Clear</button>
+    </div>
+  </dialog>
+  <dialog id="editor">
+    <form method="dialog"><button class="close">Done</button></form>
+    <h2>Sculta-Pipe</h2>
+    <label for="source">Model script</label>
+    <textarea id="source" spellcheck="false" autocapitalize="off">units("mm")
+plate = box(60, 35, 6) | cut(cyl(8, 20)) | color(0.14, 0.48, 0.56)</textarea>
+    <button id="build">Build model</button>
+    <pre id="script-status" role="status"></pre>
+  </dialog>
+</body>
+</html>
