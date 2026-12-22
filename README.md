@@ -5,6 +5,11 @@ a local web app; [Three.js](https://threejs.org/) renders models using WebGL 2,
 and the Sculta-Pipe editor runs the Sculta WebAssembly engine on-device.
 There is no required account, cloud service, or application backend.
 
+**Optional AI specialist:** open **Sculta → AI specialist** to generate, explain
+or repair a script with GitHub Copilot or OpenAI. This requires a trusted
+[self-hosted AI server](ai-server/README.md). Review the proposed code, lint
+report and 3D preview before applying. **Build model** updates the main viewer.
+
 ## Screenshots
 
 ![ESP32-S3 enclosure in the viewer, with dimensions enabled](docs/images/viewer-dimensions.png)
@@ -135,6 +140,10 @@ environment. APKs signed with different keys cannot update each other.
 ```text
 AndroidManifest.xml      Android permissions, activity and screenshot provider
 src/Viewer.java          WebView host, local assets, document picker, share bridge
+src/AiBridge.java        HTTPS requests and streaming assistant events
+ai-server/               Optional specialist, AI providers and Sculta MCP workers
+web/ai/                  Chat, proposal review and isolated preview
+web/sculta-engine.js     Local script validation and GLB export
 src/ServerFiles.java     Bounded server-fetch proxy for listing/model downloads
 src/PreviewProvider.java Temporary read-only content URIs for shared screenshots
 index.html               Viewer, model-server and inspection dialogs
@@ -158,6 +167,10 @@ build.sh                 Vite bundle, APK package, compile, align and sign
   access to a selected local file; screenshot shares use temporary cache files.
 - Appearance settings and saved server addresses are stored in WebView
   `localStorage`. No usage analytics or app account is included.
+- AI requests share the prompt, recent conversation and optionally the editor
+  script and diagnostics with the configured server and provider. Use **Clear
+  chat** before changing projects. The server token stays in the editor's
+  memory for the app session. Use **Sign out** to disconnect GitHub on the server.
 - A server chosen by the user receives requests when browsing or downloading
   from it. Do not connect to an untrusted server.
 - The Sculta WebAssembly and model parsers process files locally; avoid opening

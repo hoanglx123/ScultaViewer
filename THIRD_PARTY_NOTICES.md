@@ -55,3 +55,12 @@ the copyleft component described above.
 `demo/esp32-case.glb` and `demo/esp32-preview.png` are bundled project sample
 assets. Confirm provenance and permissions for both files before redistributing
 the assets, particularly in an APK or a separate model pack.
+
+## Optional AI server
+
+The separately deployed service uses `sculta-3d` 0.4.6 (GPL-3.0-or-later),
+`@microsoft/copilot-sdk` (MIT package metadata), `@modelcontextprotocol/sdk`
+(MIT), `openai` (Apache-2.0) and `tsx` (MIT). See `ai-server/package-lock.json`
+for exact dependencies. Review the bundled Copilot runtime's terms, provider
+terms and corresponding source obligations before redistributing an image.
+The APK build does not package `ai-server/`.

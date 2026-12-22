@@ -6,6 +6,8 @@ import { setupAppearance } from './appearance.js';
 import { separationDirections } from './explosion.js';
 import { drawDimensions } from './dimensions.js';
 import './viewer.css';
+import { buildScript } from './sculta-engine.js';
+import { setupAssistant } from './ai/assistant.js';
 
 const element = id => document.getElementById(id);
 const status = element('status');
@@ -22,7 +24,6 @@ const directions = {
 };
 let viewer;
 let revision = 0;
-let engine;
 
 function createViewer() {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -437,6 +438,7 @@ fileInput.addEventListener('change', async () => {
       const source = await file.text();
       if (request !== revision) return;
       element('source').value = source;
+      assistant.reset();
       element('script-status').textContent = '';
       if (!editor.open) editor.showModal();
       return;
@@ -450,6 +452,7 @@ fileInput.addEventListener('change', async () => {
   }
 });
 
+const assistant = setupAssistant();
 element('script').addEventListener('click', () => editor.showModal());
 element('build').addEventListener('click', async () => {
   const request = ++revision;
@@ -460,26 +463,11 @@ element('build').addEventListener('click', async () => {
   try {
     if (!viewer) throw new Error('WebGL 2 is unavailable.');
     const source = element('source').value;
-    if (new TextEncoder().encode(source).length > 256 * 1024) throw new Error('Script is larger than 256 KiB.');
-    if (!engine) {
-      const [{ loadSculta }, { default: wasmUrl }] = await Promise.all([
-        import('sculta-3d/edge'), import('sculta-3d/sculta.wasm?url'),
-      ]);
-      engine = await loadSculta(fetch(wasmUrl));
-    }
+    const result = await buildScript(source, maxFileBytes);
     if (request !== revision) return;
-    const session = engine.createSession();
-    try {
-      const result = session.eval(source, { strict: true });
-      log.textContent = result.text;
-      if (!result.ok) return;
-      const bytes = Uint8Array.from(session.exportSceneBytes('glb'));
-      if (bytes.length > maxFileBytes) throw new Error('Generated model is larger than 32 MiB.');
-      await display(bytes.buffer, 'glb', 'Sculta model', request);
-      if (request === revision) editor.close();
-    } finally {
-      session.free();
-    }
+    log.textContent = result.text;
+    await display(result.bytes, 'glb', 'Sculta model', request);
+    if (request === revision) editor.close();
   } catch (error) {
     log.textContent = error.message;
   } finally {

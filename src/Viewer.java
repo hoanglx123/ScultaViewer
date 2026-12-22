@@ -27,6 +27,7 @@ public final class Viewer extends Activity {
     private static final int PICK = 1;
     private static final int MAX_PNG_BASE64 = 12 * 1024 * 1024;
     private WebView web;
+    private AiBridge ai;
     private ValueCallback<Uri[]> picker;
 
     @Override public void onCreate(Bundle state) {
@@ -83,6 +84,8 @@ public final class Viewer extends Activity {
             }
         });
         web.addJavascriptInterface(new ShareBridge(), "ScultaAndroid");
+        ai = new AiBridge(this, web);
+        web.addJavascriptInterface(ai, "ScultaAI");
         setContentView(web);
         web.loadUrl("https://" + HOST + "/index.html");
     }
@@ -127,6 +130,8 @@ public final class Viewer extends Activity {
     @Override protected void onDestroy() {
         finishPicker(null);
         web.removeJavascriptInterface("ScultaAndroid");
+        web.removeJavascriptInterface("ScultaAI");
+        ai.close();
         ((ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();

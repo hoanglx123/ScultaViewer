@@ -128,7 +128,56 @@
     <textarea id="source" spellcheck="false" autocapitalize="off">units("mm")
 plate = box(60, 35, 6) | cut(cyl(8, 20)) | color(0.14, 0.48, 0.56)</textarea>
     <button id="build">Build model</button>
+    <button id="ask-ai">✦ AI specialist</button>
+    <button id="undo-ai" hidden>Undo AI edit</button>
     <pre id="script-status" role="status"></pre>
+    <section id="assistant" hidden>
+      <details id="ai-settings" open>
+        <summary>AI connection</summary>
+        <fieldset id="ai-connection">
+          <label>Trusted server <input id="ai-host" type="url" placeholder="https://ai.example.com"></label>
+          <label>Server token <input id="ai-token" type="password" autocomplete="off" placeholder="Kept for this session"></label>
+          <div class="views">
+            <button id="ai-health">Test connection</button>
+            <button id="ai-login">Sign in with GitHub</button>
+            <button id="ai-logout">Sign out</button>
+          </div>
+        </fieldset>
+      </details>
+      <div class="views">
+        <select id="ai-provider" aria-label="Provider"><option value="copilot">GitHub Copilot</option><option value="openai">OpenAI</option></select>
+        <select id="ai-model" aria-label="Model"><option value="">Automatic</option></select>
+        <button id="ai-models">Load models</button>
+      </div>
+      <pre id="ai-history"></pre>
+      <textarea id="ai-prompt" maxlength="8000" placeholder="Describe a model or ask about Sculta…" aria-label="Message"></textarea>
+      <label><input type="checkbox" id="ai-include"> Include current script and build diagnostics</label>
+      <p>Send shares your message, chat history and selected context with your server and AI provider. Usage charges may apply.</p>
+      <div class="views">
+        <button id="ai-send">Send</button>
+        <button id="ai-fix">Fix build</button>
+        <button id="ai-clear">Clear chat</button>
+        <button id="ai-stop" hidden>Cancel</button>
+      </div>
+      <pre id="ai-status" role="status"></pre>
+      <button id="ai-verify" hidden>Open github.com/login/device</button>
+      <div id="proposal" hidden>
+        <h2>Proposed model</h2>
+        <img id="ai-image" alt="Proposed model render">
+        <details><summary>Code changes</summary><pre id="ai-diff"></pre></details>
+        <details><summary>Build and lint report</summary><pre id="ai-report"></pre></details>
+        <div class="views">
+          <button id="ai-preview">3D preview</button>
+          <button id="ai-apply">Apply script</button>
+          <button id="ai-reject">Reject</button>
+        </div>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="ai-preview-dialog">
+    <form method="dialog"><button class="close">Back</button></form>
+    <h2>Proposed model</h2>
+    <div id="ai-canvas"></div>
   </dialog>
 </body>
 </html>

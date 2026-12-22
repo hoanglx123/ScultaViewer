@@ -72,3 +72,19 @@ label { display: block; margin: .4rem 0; }
 input[type="range"], textarea { width: 100%; }
 textarea { min-height: 8rem; font: .9rem monospace; padding: .6rem; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+#assistant { margin-top: .75rem; border-top: 1px solid #496276; padding-top: .75rem; }
+#assistant summary { padding: .6rem 0; color: #9cdeed; cursor: pointer; }
+#assistant fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+#assistant input:not([type="checkbox"]), #assistant select {
+  font: inherit; padding: .6rem; width: 100%; border-radius: .4rem; border: 1px solid #496276;
+}
+#assistant select { flex: 1 1 9rem; min-width: 0; }
+#assistant p { color: #c3d2e3; font-size: .85rem; }
+#assistant pre { max-height: 35vh; overflow: auto; }
+#ai-history, #ai-status { font: inherit; line-height: 1.45; }
+#ai-status { color: #9cdeed; }
+#ai-prompt { min-height: 5rem; font: inherit; }
+#ai-image { display: block; max-width: 100%; margin: auto; }
+#ai-canvas { clear: both; height: 60vh; }
+#ai-canvas canvas { width: 100%; height: 100%; touch-action: none; }

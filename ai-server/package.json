@@ -1,0 +1,23 @@
+{
+  "name": "sculta-ai-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@microsoft/copilot-sdk": "2.0.16",
+    "@modelcontextprotocol/sdk": "^1.25.0",
+    "@types/node": "^22.0.0",
+    "openai": "^6.0.0",
+    "sculta-3d": "0.4.6",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "jsdom": "^26.1.0"
+  }
+}
